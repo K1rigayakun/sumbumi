@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useInView } from '../lib/hooks';
 import { actionSteps } from '../data/environmentData';
 import { Trash2, ShoppingBag, TreePine, Bike, Share2, CheckCircle, ArrowRight } from 'lucide-react';
@@ -9,6 +10,25 @@ const iconMap = { Trash2, ShoppingBag, TreePine, Bike, Share2 };
 
 export default function ActionSection() {
   const [ref, inView] = useInView({ threshold: 0.05 });
+  const [toast, setToast] = useState(false);
+
+  const handleShare = async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: 'SumBumi — Platform Edukasi Lingkungan Sumatera Utara',
+          text: 'Tahukah kamu? Medan menghasilkan 2.000 ton sampah per hari. Lihat data selengkapnya di SumBumi.',
+          url: window.location.href,
+        });
+      } else {
+        await navigator.clipboard.writeText(window.location.href);
+        setToast(true);
+        setTimeout(() => setToast(false), 2500);
+      }
+    } catch {
+      // User cancelled share dialog — do nothing
+    }
+  };
 
   return (
     <section ref={ref} className={`section ${styles.section}`} id="aksi">
@@ -61,24 +81,16 @@ export default function ActionSection() {
               Semakin banyak yang tahu, semakin besar peluang perubahan. 
               Bagikan ke orang-orang di sekitarmu.
             </p>
-            <button
-              className={styles.ctaButton}
-              onClick={() => {
-                if (navigator.share) {
-                  navigator.share({
-                    title: 'SumBumi — Platform Edukasi Lingkungan Sumatera Utara',
-                    text: 'Tahukah kamu? Medan menghasilkan 2.000 ton sampah per hari. Lihat data selengkapnya di SumBumi.',
-                    url: window.location.href,
-                  });
-                } else {
-                  navigator.clipboard.writeText(window.location.href);
-                  alert('Link berhasil disalin!');
-                }
-              }}
-            >
+            <button className={styles.ctaButton} onClick={handleShare}>
               <Share2 size={18} />
               Bagikan SumBumi
             </button>
+            {toast && (
+              <div className={styles.toast}>
+                <CheckCircle size={16} />
+                Link berhasil disalin!
+              </div>
+            )}
           </div>
         </div>
       </div>

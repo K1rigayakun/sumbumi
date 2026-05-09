@@ -68,7 +68,9 @@ export default function DeforestationSection() {
                 <YAxis tickFormatter={(v) => `${(v / 1000).toFixed(0)}K`} style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem' }} />
                 <Tooltip
                   formatter={(v) => [`${v.toLocaleString('id-ID')} ha`, 'Deforestasi']}
-                  contentStyle={{ borderRadius: 12, border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.1)', fontFamily: 'var(--font-mono)' }}
+                  contentStyle={{ borderRadius: 12, border: '1px solid var(--border)', boxShadow: '0 4px 20px rgba(0,0,0,0.15)', fontFamily: 'var(--font-mono)', background: 'var(--bg-card)', color: 'var(--text-primary)' }}
+                  labelStyle={{ color: 'var(--text-primary)' }}
+                  itemStyle={{ color: 'var(--text-secondary)' }}
                 />
                 <Area
                   type="monotone"

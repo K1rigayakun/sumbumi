@@ -11,6 +11,7 @@ export default function SmoothScroll({ children }) {
     if (isMobile) return;
 
     let lenis;
+    let rafId = null;
 
     async function initLenis() {
       const Lenis = (await import('lenis')).default;
@@ -25,15 +26,16 @@ export default function SmoothScroll({ children }) {
 
       function raf(time) {
         lenis.raf(time);
-        requestAnimationFrame(raf);
+        rafId = requestAnimationFrame(raf);
       }
 
-      requestAnimationFrame(raf);
+      rafId = requestAnimationFrame(raf);
     }
 
     initLenis();
 
     return () => {
+      if (rafId) cancelAnimationFrame(rafId);
       if (lenis) lenis.destroy();
     };
   }, [isMobile]);

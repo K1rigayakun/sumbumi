@@ -21,6 +21,11 @@ class Particle {
     this.rotationSpeed = Math.random() * 2 - 1;
     // 0 = leaf, 1 = circle dot
     this.type = Math.random() > 0.3 ? 0 : 1;
+    // Stable color offsets (set once, not every frame)
+    this.colorOffset1 = Math.random() * 40;
+    this.colorOffset2 = Math.random() * 80;
+    this.colorOffset3 = Math.random() * 40;
+    this.grayOffset = 100 + Math.random() * 80;
   }
 
   update(mouseX, mouseY, scrollPercent) {
@@ -50,24 +55,20 @@ class Particle {
     ctx.translate(this.x, this.y);
     ctx.rotate((this.rotation * Math.PI) / 180);
 
-    // Color based on scroll
+    // Color based on scroll — uses stable offsets from reset()
     let r, g, b;
     if (scrollPercent < 0.3) {
-      // Green leaves
-      r = 6 + Math.random() * 40;
-      g = 78 + Math.random() * 80;
-      b = 59 + Math.random() * 40;
+      r = 6 + this.colorOffset1;
+      g = 78 + this.colorOffset2;
+      b = 59 + this.colorOffset3;
     } else if (scrollPercent < 0.75) {
-      // Gray ash/smoke
-      const gray = 100 + Math.random() * 80;
-      r = gray;
-      g = gray;
-      b = gray;
+      r = this.grayOffset;
+      g = this.grayOffset;
+      b = this.grayOffset;
     } else {
-      // Back to green
-      r = 6 + Math.random() * 40;
-      g = 78 + Math.random() * 80;
-      b = 59 + Math.random() * 40;
+      r = 6 + this.colorOffset1;
+      g = 78 + this.colorOffset2;
+      b = 59 + this.colorOffset3;
     }
 
     ctx.globalAlpha = this.opacity;

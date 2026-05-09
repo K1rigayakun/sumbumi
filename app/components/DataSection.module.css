@@ -63,6 +63,20 @@
   overflow-x: auto;
 }
 
+/* Recharts theme adaptation — SVG text uses CSS variables */
+.chartContainer text,
+.chartContainer tspan,
+.trendContainer text,
+.trendContainer tspan {
+  fill: var(--text-muted) !important;
+  transition: fill 0.4s ease;
+}
+
+.chartContainer .recharts-label,
+.trendContainer .recharts-label {
+  fill: var(--text-secondary) !important;
+}
+
 /* Pie Chart Grid */
 .pieGrid {
   display: grid;

@@ -60,16 +60,18 @@ export default function WasteSection() {
           <p className={styles.chartDesc}>Medan satu-satunya kota di luar Jawa yang masuk daftar ini.</p>
           <div className={styles.chartWrapper}>
             <ResponsiveContainer width="100%" height={400}>
-              <BarChart data={wasteData.chartData} layout="vertical" margin={{ left: 100, right: 30, top: 10, bottom: 10 }}>
+              <BarChart data={wasteData.chartData} layout="vertical" margin={{ left: 20, right: 30, top: 10, bottom: 10 }}>
                 <XAxis type="number" tickFormatter={(v) => `${v}K ton`} style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem' }} />
-                <YAxis type="category" dataKey="city" width={90} style={{ fontFamily: 'var(--font-body)', fontSize: '0.8rem' }} />
+                <YAxis type="category" dataKey="city" width={100} style={{ fontFamily: 'var(--font-body)', fontSize: '0.8rem' }} />
                 <Tooltip
                   formatter={(v) => [`${v.toLocaleString('id-ID')} ribu ton`, 'Timbulan']}
-                  contentStyle={{ borderRadius: 12, border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.1)', fontFamily: 'var(--font-mono)' }}
+                  contentStyle={{ borderRadius: 12, border: '1px solid var(--border)', boxShadow: '0 4px 20px rgba(0,0,0,0.15)', fontFamily: 'var(--font-mono)', background: 'var(--bg-card)', color: 'var(--text-primary)' }}
+                  labelStyle={{ color: 'var(--text-primary)' }}
+                  itemStyle={{ color: 'var(--text-secondary)' }}
                 />
                 <Bar dataKey="value" radius={[0, 6, 6, 0]} animationBegin={500} animationDuration={1500}>
                   {wasteData.chartData.map((entry, i) => (
-                    <Cell key={i} fill={entry.highlight ? '#F59E0B' : '#D1D5DB'} />
+                    <Cell key={i} fill={entry.highlight ? '#F59E0B' : '#64748B'} />
                   ))}
                 </Bar>
               </BarChart>
@@ -104,7 +106,9 @@ export default function WasteSection() {
                   </Pie>
                   <Tooltip
                     formatter={(v) => [`${v}%`, 'Proporsi']}
-                    contentStyle={{ borderRadius: 12, border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.1)' }}
+                    contentStyle={{ borderRadius: 12, border: '1px solid var(--border)', boxShadow: '0 4px 20px rgba(0,0,0,0.15)', background: 'var(--bg-card)', color: 'var(--text-primary)' }}
+                    labelStyle={{ color: 'var(--text-primary)' }}
+                    itemStyle={{ color: 'var(--text-secondary)' }}
                   />
                 </PieChart>
               </ResponsiveContainer>

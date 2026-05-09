@@ -18,7 +18,7 @@
 .card {
   position: relative;
   width: 100%;
-  min-height: 380px;
+  display: grid;
   transform-style: preserve-3d;
   transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -29,8 +29,8 @@
 
 .cardFront,
 .cardBack {
-  position: absolute;
-  inset: 0;
+  grid-row: 1 / -1;
+  grid-column: 1 / -1;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   border-radius: var(--radius-xl);
@@ -183,6 +183,6 @@
   }
 
   .card {
-    min-height: 340px;
+    min-height: 0;
   }
 }

@@ -28,8 +28,9 @@ export function useInView(options = {}) {
       ([entry]) => {
         if (entry.isIntersecting) {
           setInView(true);
-          if (!options.triggerOnce === false) return;
-          observer.unobserve(el);
+          if (options.triggerOnce) {
+            observer.unobserve(el);
+          }
         } else if (!options.triggerOnce) {
           setInView(false);
         }
@@ -94,76 +95,89 @@ export function useScrollProgress() {
 }
 
 // ---- useThemeTransition (scroll-driven) ----
+// Text transitions FASTER than background to maintain readability
 export function useThemeTransition() {
   useEffect(() => {
+    const LIGHT = {
+      bgPrimary: '#FAFAF5', bgSecondary: '#F0F0E8', bgCard: '#FFFFFF',
+      textPrimary: '#1A1A1A', textSecondary: '#4A4A4A', textMuted: '#7A7A7A',
+      border: 'rgba(0, 0, 0, 0.08)',
+      particle1: 'rgba(6, 78, 59, 0.3)', particle2: 'rgba(5, 150, 105, 0.2)',
+    };
+    const DARK = {
+      bgPrimary: '#0F172A', bgSecondary: '#1E293B', bgCard: '#1E293B',
+      textPrimary: '#F1F5F9', textSecondary: '#CBD5E1', textMuted: '#94A3B8',
+      border: 'rgba(255, 255, 255, 0.08)',
+      particle1: 'rgba(107, 114, 128, 0.3)', particle2: 'rgba(156, 163, 175, 0.2)',
+    };
+
+    function applyTheme(root, from, to, rawT) {
+      const bgT = Math.max(0, Math.min(rawT, 1));
+      // Text changes 2x faster so it's always readable against the shifting bg
+      const textT = Math.max(0, Math.min(rawT * 2, 1));
+
+      root.style.setProperty('--bg-primary', lerpColor(from.bgPrimary, to.bgPrimary, bgT));
+      root.style.setProperty('--bg-secondary', lerpColor(from.bgSecondary, to.bgSecondary, bgT));
+      root.style.setProperty('--bg-card', lerpColor(from.bgCard, to.bgCard, bgT));
+      root.style.setProperty('--text-primary', lerpColor(from.textPrimary, to.textPrimary, textT));
+      root.style.setProperty('--text-secondary', lerpColor(from.textSecondary, to.textSecondary, textT));
+      root.style.setProperty('--text-muted', lerpColor(from.textMuted, to.textMuted, textT));
+
+      // Border lerps from black-alpha to white-alpha
+      const borderR = Math.round(lerp(0, 255, bgT));
+      root.style.setProperty('--border', `rgba(${borderR}, ${borderR}, ${borderR}, 0.08)`);
+
+      // Particles follow bg speed
+      root.style.setProperty('--particle-color-1', `rgba(${lerp(6, 107, bgT)}, ${lerp(78, 114, bgT)}, ${lerp(59, 128, bgT)}, 0.3)`);
+    }
+
+    function setStatic(root, theme) {
+      root.style.setProperty('--bg-primary', theme.bgPrimary);
+      root.style.setProperty('--bg-secondary', theme.bgSecondary);
+      root.style.setProperty('--bg-card', theme.bgCard);
+      root.style.setProperty('--text-primary', theme.textPrimary);
+      root.style.setProperty('--text-secondary', theme.textSecondary);
+      root.style.setProperty('--text-muted', theme.textMuted);
+      root.style.setProperty('--border', theme.border);
+      root.style.setProperty('--particle-color-1', theme.particle1);
+      root.style.setProperty('--particle-color-2', theme.particle2);
+    }
+
+    let rafId = null;
     function handleScroll() {
-      const scrollY = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight;
-      const viewportH = window.innerHeight;
-      const scrollPercent = scrollY / (docHeight - viewportH);
+      if (rafId) return; // throttle to 1 per frame
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        const scrollY = window.scrollY;
+        const docHeight = document.documentElement.scrollHeight;
+        const viewportH = window.innerHeight;
+        const scrollPercent = scrollY / (docHeight - viewportH);
+        const root = document.documentElement;
 
-      const root = document.documentElement;
-
-      // Phase 1: 0-30% -> Harapan (green)
-      // Phase 2: 30-70% -> Krisis (dark)
-      // Phase 3: 70-100% -> Kembali Harapan (green)
-      if (scrollPercent < 0.25) {
-        // Full green theme
-        root.style.setProperty('--bg-primary', '#FAFAF5');
-        root.style.setProperty('--bg-secondary', '#F0F0E8');
-        root.style.setProperty('--bg-card', '#FFFFFF');
-        root.style.setProperty('--text-primary', '#1A1A1A');
-        root.style.setProperty('--text-secondary', '#4A4A4A');
-        root.style.setProperty('--text-muted', '#7A7A7A');
-        root.style.setProperty('--border', 'rgba(0, 0, 0, 0.08)');
-        root.style.setProperty('--particle-color-1', 'rgba(6, 78, 59, 0.3)');
-        root.style.setProperty('--particle-color-2', 'rgba(5, 150, 105, 0.2)');
-      } else if (scrollPercent < 0.4) {
-        // Transition to dark
-        const t = (scrollPercent - 0.25) / 0.15;
-        root.style.setProperty('--bg-primary', lerpColor('#FAFAF5', '#0F172A', t));
-        root.style.setProperty('--bg-secondary', lerpColor('#F0F0E8', '#1E293B', t));
-        root.style.setProperty('--bg-card', lerpColor('#FFFFFF', '#1E293B', t));
-        root.style.setProperty('--text-primary', lerpColor('#1A1A1A', '#F1F5F9', t));
-        root.style.setProperty('--text-secondary', lerpColor('#4A4A4A', '#CBD5E1', t));
-        root.style.setProperty('--text-muted', lerpColor('#7A7A7A', '#94A3B8', t));
-        root.style.setProperty('--border', `rgba(255, 255, 255, ${0.08 * t})`);
-        root.style.setProperty('--particle-color-1', `rgba(${lerp(6, 107, t)}, ${lerp(78, 114, t)}, ${lerp(59, 128, t)}, 0.3)`);
-      } else if (scrollPercent < 0.75) {
-        // Dark/crisis theme
-        root.style.setProperty('--bg-primary', '#0F172A');
-        root.style.setProperty('--bg-secondary', '#1E293B');
-        root.style.setProperty('--bg-card', '#1E293B');
-        root.style.setProperty('--text-primary', '#F1F5F9');
-        root.style.setProperty('--text-secondary', '#CBD5E1');
-        root.style.setProperty('--text-muted', '#94A3B8');
-        root.style.setProperty('--border', 'rgba(255, 255, 255, 0.08)');
-        root.style.setProperty('--particle-color-1', 'rgba(107, 114, 128, 0.3)');
-        root.style.setProperty('--particle-color-2', 'rgba(156, 163, 175, 0.2)');
-      } else if (scrollPercent < 0.88) {
-        // Transition back to green
-        const t = (scrollPercent - 0.75) / 0.13;
-        root.style.setProperty('--bg-primary', lerpColor('#0F172A', '#FAFAF5', t));
-        root.style.setProperty('--bg-secondary', lerpColor('#1E293B', '#F0F0E8', t));
-        root.style.setProperty('--bg-card', lerpColor('#1E293B', '#FFFFFF', t));
-        root.style.setProperty('--text-primary', lerpColor('#F1F5F9', '#1A1A1A', t));
-        root.style.setProperty('--text-secondary', lerpColor('#CBD5E1', '#4A4A4A', t));
-        root.style.setProperty('--text-muted', lerpColor('#94A3B8', '#7A7A7A', t));
-        root.style.setProperty('--border', `rgba(0, 0, 0, ${0.08 * t})`);
-      } else {
-        // Back to green
-        root.style.setProperty('--bg-primary', '#FAFAF5');
-        root.style.setProperty('--bg-secondary', '#F0F0E8');
-        root.style.setProperty('--bg-card', '#FFFFFF');
-        root.style.setProperty('--text-primary', '#1A1A1A');
-        root.style.setProperty('--text-secondary', '#4A4A4A');
-        root.style.setProperty('--text-muted', '#7A7A7A');
-        root.style.setProperty('--border', 'rgba(0, 0, 0, 0.08)');
-      }
+        if (scrollPercent < 0.22) {
+          setStatic(root, LIGHT);
+        } else if (scrollPercent < 0.42) {
+          // Wider transition zone (20% of scroll)
+          const rawT = (scrollPercent - 0.22) / 0.20;
+          applyTheme(root, LIGHT, DARK, rawT);
+        } else if (scrollPercent < 0.72) {
+          setStatic(root, DARK);
+        } else if (scrollPercent < 0.92) {
+          // Wider transition back (20% of scroll)
+          const rawT = (scrollPercent - 0.72) / 0.20;
+          applyTheme(root, DARK, LIGHT, rawT);
+        } else {
+          setStatic(root, LIGHT);
+        }
+      });
     }
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    handleScroll(); // set initial state
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, []);
 }
 
