@@ -1,0 +1,139 @@
+.footer {
+  background: var(--bg-secondary);
+  padding: clamp(60px, 8vw, 100px) 0 clamp(30px, 4vw, 40px);
+  transition: background var(--theme-transition);
+}
+
+.top {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 0.8fr;
+  gap: clamp(30px, 4vw, 60px);
+  margin-bottom: 48px;
+}
+
+.brand {
+  max-width: 320px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.brandDesc {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.7;
+  transition: color var(--theme-transition);
+}
+
+.columnTitle {
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-primary);
+  margin-bottom: 16px;
+  transition: color var(--theme-transition);
+}
+
+.sourceList,
+.navList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sourceLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  transition: color 0.3s;
+}
+
+.sourceLink:hover {
+  color: var(--accent);
+}
+
+.navList a {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  transition: color 0.3s;
+}
+
+.navList a:hover {
+  color: var(--accent);
+}
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin-bottom: 24px;
+  transition: background var(--theme-transition);
+}
+
+.bottom {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.credit {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: color var(--theme-transition);
+}
+
+.credit strong {
+  color: var(--accent);
+}
+
+.heart {
+  color: #EF4444;
+  animation: heartbeat 1.5s infinite;
+}
+
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+.scholarship {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  transition: color var(--theme-transition);
+}
+
+.scholarship strong {
+  color: var(--accent-warm);
+}
+
+.year {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  margin-top: 8px;
+  transition: color var(--theme-transition);
+}
+
+@media (max-width: 768px) {
+  .top {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}

@@ -1,66 +1,55 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+'use client';
+
+import dynamic from 'next/dynamic';
+import { useThemeTransition } from './lib/hooks';
+import Navbar from './components/Navbar';
+import Hero from './components/Hero';
+import About from './components/About';
+import IssueCards from './components/IssueCards';
+import WasteSection from './components/WasteSection';
+import PollutionSection from './components/PollutionSection';
+import DeforestationSection from './components/DeforestationSection';
+
+// Lazy load below-fold sections
+const NationalIssues = dynamic(() => import('./components/NationalIssues'), { loading: () => null });
+const ActionSection = dynamic(() => import('./components/ActionSection'), { loading: () => null });
+const Footer = dynamic(() => import('./components/Footer'), { loading: () => null });
+
+// Dynamic imports for heavy 3D/canvas/animation components (no SSR)
+const ParticleCanvas = dynamic(() => import('./components/ParticleCanvas'), { ssr: false });
+const EarthGlobe = dynamic(() => import('./components/EarthGlobe'), { ssr: false });
+const SmoothScroll = dynamic(() => import('./components/SmoothScroll'), { ssr: false });
+const GSAPAnimations = dynamic(() => import('./components/GSAPAnimations'), { ssr: false });
 
 export default function Home() {
+  // Activate scroll-driven theme transitions
+  useThemeTransition();
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.js file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+    <SmoothScroll>
+      {/* Fixed background layers */}
+      <ParticleCanvas />
+      <EarthGlobe />
+
+      {/* GSAP ScrollTrigger animations */}
+      <GSAPAnimations />
+
+      {/* Navigation */}
+      <Navbar />
+
+      {/* Main Content */}
+      <main style={{ position: 'relative', zIndex: 2 }}>
+        <Hero />
+        <About />
+        <IssueCards />
+        <WasteSection />
+        <PollutionSection />
+        <DeforestationSection />
+        <NationalIssues />
+        <ActionSection />
       </main>
-    </div>
+
+      <Footer />
+    </SmoothScroll>
   );
 }

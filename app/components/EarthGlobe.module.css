@@ -1,0 +1,25 @@
+.canvasWrapper {
+  position: fixed;
+  top: 0;
+  right: -15%;
+  width: 50vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.25;
+  transition: opacity 0.8s ease;
+  filter: blur(1px);
+}
+
+@media (max-width: 1200px) {
+  .canvasWrapper {
+    opacity: 0.15;
+    right: -25%;
+  }
+}
+
+@media (max-width: 768px) {
+  .canvasWrapper {
+    display: none;
+  }
+}
